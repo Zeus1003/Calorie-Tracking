@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="description" content="A minimalist daily calorie and meal tracker with reusable Mauritian meals." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+  <link rel="icon" href="icons/icon-192.svg" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Calorie Tracker</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">DAILY NUTRITION</p>
+        <h1>Calorie Tracker</h1>
+      </div>
+      <button id="themeToggle" class="icon-btn" aria-label="Toggle theme">◐</button>
+    </header>
+
+    <main>
+      <section class="date-toolbar card">
+        <button id="prevDay" class="icon-btn" aria-label="Previous day">←</button>
+        <label class="date-field">
+          <span>Date</span>
+          <input id="logDate" type="date" />
+        </label>
+        <button id="nextDay" class="icon-btn" aria-label="Next day">→</button>
+      </section>
+
+      <section class="summary-grid">
+        <article class="summary-card card">
+          <span>Calories eaten</span>
+          <strong id="totalCalories">0</strong>
+          <small>kcal</small>
+        </article>
+        <article class="summary-card card">
+          <span>Daily target</span>
+          <strong id="targetCalories">2,000</strong>
+          <small>kcal</small>
+        </article>
+        <article class="summary-card card">
+          <span>Remaining</span>
+          <strong id="remainingCalories">2,000</strong>
+          <small>kcal</small>
+        </article>
+        <article class="summary-card card">
+          <span>Protein</span>
+          <strong id="totalProtein">0</strong>
+          <small>g</small>
+        </article>
+        <article class="summary-card card">
+          <span>Current weight</span>
+          <strong id="currentWeight">—</strong>
+          <small>kg</small>
+        </article>
+        <article class="summary-card card">
+          <span>Weight change</span>
+          <strong id="weightChange">—</strong>
+          <small>kg</small>
+        </article>
+        <article class="summary-card card">
+          <span>Workout</span>
+          <strong id="workoutStatus">No</strong>
+          <small>today</small>
+        </article>
+        <article class="summary-card card">
+          <span>Workout streak</span>
+          <strong id="workoutStreak">0</strong>
+          <small>days</small>
+        </article>
+      </section>
+
+      <section class="progress-card card">
+        <div class="section-heading compact">
+          <div>
+            <h2>Daily progress</h2>
+            <p id="progressLabel">0% of target</p>
+          </div>
+          <button id="editGoalBtn" class="text-btn">Edit target</button>
+        </div>
+        <div class="progress-track" aria-label="Daily calorie progress">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <h2>Progress tracking</h2>
+            <p>Record your weight and whether you trained today.</p>
+          </div>
+        </div>
+
+        <form id="progressForm" class="progress-form">
+          <label>
+            <span>Weight</span>
+            <input id="weightInput" type="number" min="30" max="400" step="0.1" placeholder="kg" />
+          </label>
+
+          <label>
+            <span>Worked out?</span>
+            <select id="workedOutInput">
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Workout type</span>
+            <select id="workoutTypeInput">
+              <option value="">Select type</option>
+              <option>Cardio</option>
+              <option>Weight training</option>
+              <option>Cardio + weights</option>
+              <option>Walking</option>
+              <option>Sports</option>
+              <option>Other</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Duration</span>
+            <input id="workoutDurationInput" type="number" min="0" step="5" placeholder="minutes" />
+          </label>
+
+          <label class="span-2">
+            <span>Progress notes</span>
+            <input id="progressNotesInput" type="text" placeholder="Energy, sleep, measurements, how you felt..." />
+          </label>
+
+          <button class="primary-btn span-2" type="submit">Save daily progress</button>
+        </form>
+
+        <div class="chart-wrap">
+          <div class="section-heading compact">
+            <div>
+              <h2>Weight trend</h2>
+              <p>Your latest recorded weights.</p>
+            </div>
+          </div>
+          <canvas id="weightChart" width="900" height="280" aria-label="Weight progress chart"></canvas>
+        </div>
+
+        <div id="progressHistoryList" class="history-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <h2>Add food</h2>
+            <p>Select a saved meal or enter a one-time item.</p>
+          </div>
+          <button id="openMealModal" class="primary-btn">+ New meal</button>
+        </div>
+
+        <form id="entryForm" class="entry-form">
+          <label>
+            <span>Meal period</span>
+            <select id="mealPeriod" required>
+              <option>Breakfast</option>
+              <option>Lunch</option>
+              <option>Dinner</option>
+              <option>Snack</option>
+            </select>
+          </label>
+
+          <label class="span-2">
+            <span>Saved meal</span>
+            <select id="savedMealSelect">
+              <option value="">Choose from your meal database</option>
+            </select>
+          </label>
+
+          <label class="span-2">
+            <span>Food or dish</span>
+            <input id="entryName" type="text" placeholder="e.g. Chicken curry with rice" required />
+          </label>
+
+          <label>
+            <span>Quantity</span>
+            <input id="entryQty" type="number" min="0.1" step="0.1" value="1" required />
+          </label>
+
+          <label>
+            <span>Unit</span>
+            <select id="entryUnit">
+              <option>serving</option>
+              <option>plate</option>
+              <option>bowl</option>
+              <option>piece</option>
+              <option>slice</option>
+              <option>cup</option>
+              <option>100 g</option>
+              <option>gram</option>
+              <option>ml</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Calories</span>
+            <input id="entryCalories" type="number" min="0" step="1" placeholder="kcal" required />
+          </label>
+
+          <label>
+            <span>Protein</span>
+            <input id="entryProtein" type="number" min="0" step="0.1" placeholder="g" />
+          </label>
+
+          <label class="span-2">
+            <span>Notes</span>
+            <input id="entryNotes" type="text" placeholder="Optional notes, ingredients, portion details..." />
+          </label>
+
+          <button class="primary-btn span-2" type="submit">Add to today</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <h2>Today’s meals</h2>
+            <p id="entryCount">No entries yet.</p>
+          </div>
+          <button id="clearDayBtn" class="danger-text-btn">Clear day</button>
+        </div>
+        <div id="mealSections" class="meal-sections"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <h2>Meal database</h2>
+            <p>Create reusable dishes with your own calorie estimates.</p>
+          </div>
+          <input id="mealSearch" class="search-input" type="search" placeholder="Search meals" />
+        </div>
+        <div id="mealDatabaseList" class="database-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <h2>History</h2>
+            <p>Review your recent daily totals.</p>
+          </div>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <section class="card settings-card">
+        <div>
+          <h2>Backup & settings</h2>
+          <p>Your data is stored locally in this browser using IndexedDB.</p>
+        </div>
+        <div class="button-row">
+          <button id="exportBtn" class="secondary-btn">Export backup</button>
+          <label class="secondary-btn file-label">
+            Import backup
+            <input id="importInput" type="file" accept="application/json" hidden />
+          </label>
+          <button id="installBtn" class="secondary-btn" hidden>Install app</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Calorie Tracker · Built for simple daily consistency.</p>
+    </footer>
+  </div>
+
+  <dialog id="mealModal">
+    <form id="mealForm" method="dialog" class="modal-card">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">MEAL DATABASE</p>
+          <h2 id="mealModalTitle">Create a meal</h2>
+        </div>
+        <button id="closeMealModal" type="button" class="icon-btn">×</button>
+      </div>
+
+      <input id="mealId" type="hidden" />
+
+      <label>
+        <span>Meal name</span>
+        <input id="mealName" type="text" placeholder="e.g. Dholl puri with curry" required />
+      </label>
+
+      <div class="form-grid-2">
+        <label>
+          <span>Default serving</span>
+          <input id="mealServingQty" type="number" min="0.1" step="0.1" value="1" required />
+        </label>
+        <label>
+          <span>Serving unit</span>
+          <select id="mealServingUnit">
+            <option>serving</option>
+            <option>plate</option>
+            <option>bowl</option>
+            <option>piece</option>
+            <option>slice</option>
+            <option>cup</option>
+            <option>100 g</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="form-grid-2">
+        <label>
+          <span>Calories per serving</span>
+          <input id="mealCalories" type="number" min="0" step="1" required />
+        </label>
+        <label>
+          <span>Protein per serving</span>
+          <input id="mealProtein" type="number" min="0" step="0.1" />
+        </label>
+      </div>
+
+      <label>
+        <span>Category</span>
+        <select id="mealCategory">
+          <option>Mauritian</option>
+          <option>Homemade</option>
+          <option>Restaurant</option>
+          <option>Fast food</option>
+          <option>Snack</option>
+          <option>Drink</option>
+          <option>Other</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Ingredients or estimation notes</span>
+        <textarea id="mealDescription" rows="4" placeholder="Example: 2 dholl puris, bean curry, tomato chutney..."></textarea>
+      </label>
+
+      <div class="modal-actions">
+        <button id="cancelMealBtn" type="button" class="secondary-btn">Cancel</button>
+        <button type="submit" class="primary-btn">Save meal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="goalModal">
+    <form id="goalForm" method="dialog" class="modal-card small">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">DAILY GOAL</p>
+          <h2>Set calorie target</h2>
+        </div>
+        <button id="closeGoalModal" type="button" class="icon-btn">×</button>
+      </div>
+      <label>
+        <span>Daily calorie target</span>
+        <input id="goalInput" type="number" min="500" step="10" required />
+      </label>
+      <div class="modal-actions">
+        <button id="cancelGoalBtn" type="button" class="secondary-btn">Cancel</button>
+        <button type="submit" class="primary-btn">Save target</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
