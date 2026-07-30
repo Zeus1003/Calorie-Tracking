@@ -1,636 +1,151 @@
-const DB_NAME = "calorieTrackerMU";
-const DB_VERSION = 2;
-const STORES = { meals: "meals", entries: "entries", settings: "settings", progress: "progress" };
+const tripStart=new Date("2026-07-31T00:00:00+04:00");
+const tripEnd=new Date("2026-08-21T00:00:00+04:00");
+const days=[{"quote": "Distance means so little when someone means so much.", "letter": "My love,\n\nToday begins our little journey apart. I already miss having you close, but I want you to start this trip knowing one thing with complete certainty: you are deeply loved. Wherever you go today, carry a little piece of my heart with you. I will be counting every sunrise until I can hold you again.\n\nLove always,\nYour baby ❤️", "challenge": "Take one picture today that you would have shown me if I were beside you.", "wish": "I wish your journey begins gently and fills you with excitement."}, {"quote": "Home is not a place. It is a person.", "letter": "Good morning, Boba. This photo reminds me how even the simplest moments become special when I am sharing them with you. A drive, a conversation, a laugh—nothing has to be extraordinary when it is us. I hope today brings you little moments that make you smile, and I hope you feel me beside you in every one of them.", "challenge": "Send me the first thing today that made you smile.", "wish": "I wish you feel close to me, even from far away."}, {"quote": "The sea may separate shores, but never hearts.", "letter": "My shona, you love the beach, and I love the way your face changes when you are near the sea. There is something peaceful about watching you there. Today, whenever you see the sky or hear the wind, remember that I am looking at the same world and loving the same person—always you.", "challenge": "Find a view that reminds you of us.", "wish": "I wish every wave brings you peace and every shore brings you back to me."}, {"quote": "With you, every ordinary day becomes a memory.", "letter": "Baby, this photo feels like sunshine to me. I love that we have memories dressed up in white, memories in cars, memories at cafés, and memories where we were doing absolutely nothing special. Two years with you have taught me that love is not only found in big moments—it lives in the tiny ones we choose every day.", "challenge": "Notice one ordinary thing today and make it beautiful.", "wish": "I wish today gives you one memory worth keeping."}, {"quote": "I still choose you—in every mood, every season, every version.", "letter": "My love, I adore the way we can be serious one minute and silly the next. I love every version of us: dressed up, tired, laughing, travelling, arguing, making up, dreaming and simply sitting beside each other. You are not only my girlfriend. You are my comfort, my favourite person, and the one I keep choosing.", "challenge": "Send me your most unserious selfie today.", "wish": "I wish laughter finds you before stress does."}, {"quote": "Some people make the world feel safer just by being in it.", "letter": "Boba, when I look at this photo I see beauty, but more than that, I see the person who makes me feel understood. You have become my safe place. Your voice calms me, your smile lifts me, and seeing your name on my phone still makes me happy. I hope you never forget how much peace you bring into my life.", "challenge": "Take five quiet minutes just for yourself today.", "wish": "I wish you feel protected, peaceful and deeply loved."}, {"quote": "Even among a thousand wonders, I would still look for you.", "letter": "At the aquarium, with an entire world moving behind us, you were still the person I wanted to look at. That is how it always feels with you. No matter where we are or what surrounds us, my attention finds you. I hope your day is full of beautiful things—but I also hope you remember you remain the most beautiful part of mine.", "challenge": "Tell me one surprising thing you saw today.", "wish": "I wish wonder follows you everywhere."}, {"quote": "Love is feeling lucky in the middle of an ordinary moment.", "letter": "Good morning, baby. This picture captures the kind of closeness I miss most—the little moments when we are near each other, teasing, leaning in, existing in our own world. I look forward to seeing you every day because being around you makes my life feel warmer and fuller.", "challenge": "Tell me one thing you cannot wait for us to do when you return.", "wish": "I wish the thought of us brings warmth to your whole day."}, {"quote": "Wherever we go, I want it to be together.", "letter": "My love, mountains always make the world feel larger, but holding you makes everything feel close. I look at this photo and think about all the places still waiting for us—the beaches, roads, mountains and little cafés we have not discovered yet. I do not need every plan figured out. I only know I want you beside me.", "challenge": "Choose one place in the world we should visit together.", "wish": "I wish our future keeps giving us beautiful places to discover."}, {"quote": "Your smile has always been one of my favourite destinations.", "letter": "Boba, I hope you wake up today knowing how beautiful you are—not only in photographs, but in the way you care, love, dream and keep going. I am proud of the woman you are. Distance does not stop me from admiring you; it only gives me more time to think about everything I cherish.", "challenge": "Do one thing today that makes you feel confident.", "wish": "I wish you see yourself through my eyes today."}, {"quote": "I love the life we are quietly building together.", "letter": "This mirror photo feels like a little glimpse of home. Not a perfect room, not a perfect pose—just the two of us standing together. That is what I look forward to most: a life filled with ordinary mornings, shared spaces, silly conversations and the comfort of always having you near.", "challenge": "Imagine one small detail in our future home and tell me about it.", "wish": "I wish every dream we share slowly finds its way to us."}, {"quote": "I am proud to stand beside you.", "letter": "My shona, I love seeing us dressed up, but what matters most is the person standing beside me. I am proud of your heart, your strength, your ambition and your gentleness. Through these two years, you have grown into an even more remarkable woman, and loving you remains one of the easiest things I have ever done.", "challenge": "Write down one thing you are proud of yourself for.", "wish": "I wish you never forget how capable and special you are."}, {"quote": "You make every celebration feel more meaningful.", "letter": "Baby, every event becomes a better memory because you were there. I love the way we can step into a room together and still feel like it is only us. I look forward to many more occasions, photographs, anniversaries and celebrations—with your hand in mine.", "challenge": "Choose a song that would play during a montage of our best memories.", "wish": "I wish life gives us countless reasons to celebrate together."}, {"quote": "The softest moments are often the ones I remember most.", "letter": "My love, this photo feels tender to me. It reminds me that love can be quiet—a hand on your face, a shared look, a moment where nobody else matters. I miss that closeness. Until I have it again, let this message be my hand holding yours from far away.", "challenge": "Close your eyes for five seconds and imagine my biggest hug.", "wish": "I wish you feel my love in every quiet moment today."}, {"quote": "Every road feels right when it leads back to you.", "letter": "Good morning, Boba. Whether we are going somewhere exciting or simply driving around, being with you makes the journey matter. These days apart are another road we have to travel, but I know exactly where it ends: with you back home, and me finally seeing your face again.", "challenge": "Send me one song that belongs on our next road-trip playlist.", "wish": "I wish every road keeps guiding you safely home."}, {"quote": "The best part of every adventure is having you to remember it with.", "letter": "My love, I keep thinking about all the places we have already seen together and everything still waiting for us. I want more beaches with you, more mountains, more spontaneous drives and more moments where we stop just to take a photo because we know one day it will mean everything.", "challenge": "Pick our next small adventure.", "wish": "I wish our love always stays curious and adventurous."}, {"quote": "You are my calm in every changing tide.", "letter": "Boba, the sea changes constantly, but some things remain steady. My love for you is one of them. Some days are easy, others are complicated, but beneath everything, I know where my heart belongs. It belongs with you.", "challenge": "Listen to the sound of water today, even for a moment.", "wish": "I wish peace reaches you like waves reaching the shore."}, {"quote": "Two years later, I still get excited to see you.", "letter": "Baby, after two years, I still look forward to seeing you every day. I still notice your smile, still miss you when you leave, and still feel lucky when you choose to spend your time with me. Familiarity has never made you ordinary to me. You remain my favourite person.", "challenge": "Tell me one thing from our first year that still makes you smile.", "wish": "I wish our love keeps feeling new, even as it grows old."}, {"quote": "You taught me that love can feel like both freedom and home.", "letter": "My shona, loving you has made me braver about the future. You have taught me tenderness, patience, laughter and the beauty of looking forward to someone every single day. I hope this trip gives you freedom, joy and memories—but I hope coming home to me still feels just as beautiful.", "challenge": "Make one wish today and keep it secret.", "wish": "I wish all your beautiful dreams find you."}, {"quote": "A little distance cannot undo a love built every day.", "letter": "Boba, we are almost at the end of these days apart. I hope this little page has made the distance feel softer. Every message was written to remind you that my love did not pause while you were away. It continued in every morning, every thought and every countdown.", "challenge": "Tell me the first thing you want us to do together.", "wish": "I wish these last hours pass quickly and gently."}, {"quote": "Every plane can take you away, but my favourite one brings you home.", "letter": "Welcome home, my love. The countdown is over. No more imagining your hug, no more measuring the distance, no more wishing the days away. You taught me to make a wish whenever a plane takes off. Today, as yours brings you back, I realise my wish came true.\n\nYou came home to me. ❤️", "challenge": "Come find me. I have been waiting for this hug.", "wish": "I wish we never stop choosing each other, wherever life takes us."}];
+const notes=[
+"I am probably thinking about you right now.",
+"You are still my favourite notification.",
+"A few more sleeps until I can annoy you in person again.",
+"No distance could ever make you feel less like home.",
+"Close your eyes and imagine my biggest hug.",
+"You are loved more than this little screen could ever explain."
+];
 
-let db;
-let deferredInstallPrompt = null;
-let meals = [];
-let entries = [];
-let progressRecords = [];
-let selectedDate = todayString();
-let settings = { calorieTarget: 2000, theme: "light" };
+const intro=document.getElementById("intro");
+const app=document.getElementById("app");
+const introText=document.getElementById("introText");
+const plane=document.getElementById("plane");
+const introLines=[
+"Hi Boba...",
+"If you’re seeing this, your journey has begun.",
+"Twenty-one days sounds small...",
+"until the person you love is far away.",
+"You taught me something I will never forget.",
+"Every time a plane takes off, make a wish.",
+"When your plane leaves, I will make the same wish I always do.",
+"I already know what I will wish for...",
+"You. ❤️"
+];
 
-const $ = (id) => document.getElementById(id);
-
-document.addEventListener("DOMContentLoaded", init);
-
-async function init() {
-  db = await openDB();
-  await seedMeals();
-  await loadAllData();
-  bindEvents();
-  $("logDate").value = selectedDate;
-  applyTheme();
-  renderAll();
-  registerServiceWorker();
+let introTimers=[];
+function finishIntro(){
+  introTimers.forEach(clearTimeout);
+  intro.classList.add("hidden");
+  app.classList.remove("hidden");
 }
-
-function openDB() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => {
-      const database = request.result;
-      if (!database.objectStoreNames.contains(STORES.meals)) {
-        database.createObjectStore(STORES.meals, { keyPath: "id" });
-      }
-      if (!database.objectStoreNames.contains(STORES.entries)) {
-        const store = database.createObjectStore(STORES.entries, { keyPath: "id" });
-        store.createIndex("date", "date", { unique: false });
-      }
-      if (!database.objectStoreNames.contains(STORES.settings)) {
-        database.createObjectStore(STORES.settings, { keyPath: "key" });
-      }
-      if (!database.objectStoreNames.contains(STORES.progress)) {
-        database.createObjectStore(STORES.progress, { keyPath: "date" });
-      }
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+function runIntro(){
+  let delay=300;
+  introLines.forEach((line,i)=>{
+    introTimers.push(setTimeout(()=>{
+      introText.classList.remove("show");
+      setTimeout(()=>{
+        introText.textContent=line;
+        introText.classList.add("show");
+        if(i===5) plane.classList.add("fly");
+      },320);
+    },delay));
+    delay += i<6 ? 1850 : 2200;
   });
+  introTimers.push(setTimeout(finishIntro,delay+600));
 }
+const music=document.getElementById("backgroundMusic");
+const musicToggle=document.getElementById("musicToggle");
+const beginPanel=document.getElementById("beginPanel");
+let musicOn=false;
 
-function tx(store, mode = "readonly") {
-  return db.transaction(store, mode).objectStore(store);
-}
-
-function getAll(store) {
-  return new Promise((resolve, reject) => {
-    const req = tx(store).getAll();
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-function put(store, value) {
-  return new Promise((resolve, reject) => {
-    const req = tx(store, "readwrite").put(value);
-    req.onsuccess = () => resolve(value);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-function remove(store, key) {
-  return new Promise((resolve, reject) => {
-    const req = tx(store, "readwrite").delete(key);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
-  });
-}
-
-async function seedMeals() {
-  const existing = await getAll(STORES.meals);
-  if (existing.length) return;
-  const starterMeals = [
-    { id: crypto.randomUUID(), name: "Dholl puri with curry", servingQty: 1, servingUnit: "plate", calories: 650, protein: 18, category: "Mauritian", description: "Starter estimate. Adjust based on quantity, oil and accompaniments." },
-    { id: crypto.randomUUID(), name: "Chicken curry with rice", servingQty: 1, servingUnit: "plate", calories: 700, protein: 35, category: "Mauritian", description: "Starter estimate for one standard plate." },
-    { id: crypto.randomUUID(), name: "Mine frite", servingQty: 1, servingUnit: "plate", calories: 750, protein: 25, category: "Mauritian", description: "Starter estimate; restaurant portions may vary." },
-    { id: crypto.randomUUID(), name: "Briani chicken", servingQty: 1, servingUnit: "plate", calories: 850, protein: 35, category: "Mauritian", description: "Starter estimate for a medium plate." },
-    { id: crypto.randomUUID(), name: "Farata with curry", servingQty: 1, servingUnit: "plate", calories: 700, protein: 20, category: "Mauritian", description: "Starter estimate. Update to match your usual serving." }
-  ];
-  for (const meal of starterMeals) await put(STORES.meals, meal);
-}
-
-async function loadAllData() {
-  meals = await getAll(STORES.meals);
-  entries = await getAll(STORES.entries);
-  progressRecords = await getAll(STORES.progress);
-  const storedSettings = await getAll(STORES.settings);
-  const settingsMap = Object.fromEntries(storedSettings.map(x => [x.key, x.value]));
-  settings = { ...settings, ...settingsMap };
-}
-
-function bindEvents() {
-  $("entryForm").addEventListener("submit", addEntry);
-  $("progressForm").addEventListener("submit", saveProgress);
-  $("savedMealSelect").addEventListener("change", populateFromSavedMeal);
-  $("logDate").addEventListener("change", e => { selectedDate = e.target.value; renderAll(); });
-  $("prevDay").addEventListener("click", () => shiftDate(-1));
-  $("nextDay").addEventListener("click", () => shiftDate(1));
-  $("openMealModal").addEventListener("click", () => openMealEditor());
-  $("closeMealModal").addEventListener("click", () => $("mealModal").close());
-  $("cancelMealBtn").addEventListener("click", () => $("mealModal").close());
-  $("mealForm").addEventListener("submit", saveMeal);
-  $("mealSearch").addEventListener("input", renderMealDatabase);
-  $("clearDayBtn").addEventListener("click", clearSelectedDay);
-  $("editGoalBtn").addEventListener("click", openGoalEditor);
-  $("closeGoalModal").addEventListener("click", () => $("goalModal").close());
-  $("cancelGoalBtn").addEventListener("click", () => $("goalModal").close());
-  $("goalForm").addEventListener("submit", saveGoal);
-  $("themeToggle").addEventListener("click", toggleTheme);
-  $("exportBtn").addEventListener("click", exportBackup);
-  $("importInput").addEventListener("change", importBackup);
-  $("installBtn").addEventListener("click", installApp);
-
-  window.addEventListener("beforeinstallprompt", e => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    $("installBtn").hidden = false;
-  });
-}
-
-function renderAll() {
-  renderSavedMealSelect();
-  renderDailyEntries();
-  renderSummary();
-  renderMealDatabase();
-  renderHistory();
-  renderProgress();
-}
-
-
-async function saveProgress(e) {
-  e.preventDefault();
-  const existing = progressRecords.find(r => r.date === selectedDate) || {};
-  const record = {
-    date: selectedDate,
-    weight: $("weightInput").value ? Number($("weightInput").value) : (existing.weight ?? null),
-    workedOut: $("workedOutInput").value === "yes",
-    workoutType: $("workoutTypeInput").value,
-    workoutDuration: Number($("workoutDurationInput").value || 0),
-    notes: $("progressNotesInput").value.trim(),
-    updatedAt: new Date().toISOString()
-  };
-  await put(STORES.progress, record);
-  const idx = progressRecords.findIndex(r => r.date === selectedDate);
-  if (idx >= 0) progressRecords[idx] = record; else progressRecords.push(record);
-  renderProgress();
-  showToast("Daily progress saved");
-}
-
-function renderProgress() {
-  const current = progressRecords.find(r => r.date === selectedDate);
-  $("weightInput").value = current?.weight ?? "";
-  $("workedOutInput").value = current?.workedOut ? "yes" : "no";
-  $("workoutTypeInput").value = current?.workoutType || "";
-  $("workoutDurationInput").value = current?.workoutDuration || "";
-  $("progressNotesInput").value = current?.notes || "";
-
-  const weighted = progressRecords
-    .filter(r => Number.isFinite(Number(r.weight)) && r.weight !== null)
-    .sort((a,b) => a.date.localeCompare(b.date));
-
-  const latest = weighted.length ? weighted[weighted.length - 1] : null;
-  const first = weighted.length ? weighted[0] : null;
-  $("currentWeight").textContent = latest ? Number(latest.weight).toFixed(1) : "—";
-
-  if (latest && first && latest.date !== first.date) {
-    const change = Number(latest.weight) - Number(first.weight);
-    $("weightChange").textContent = `${change > 0 ? "+" : ""}${change.toFixed(1)}`;
-    $("weightChange").style.color = change < 0 ? "var(--success)" : change > 0 ? "var(--danger)" : "";
-  } else {
-    $("weightChange").textContent = "—";
-    $("weightChange").style.color = "";
+async function startMusic(){
+  try{
+    music.volume=0;
+    await music.play();
+    musicOn=true;
+    musicToggle.classList.remove("hidden","paused");
+    let v=0;
+    const fade=setInterval(()=>{
+      v=Math.min(.38,v+.025); music.volume=v;
+      if(v>=.38)clearInterval(fade);
+    },90);
+  }catch(err){
+    musicOn=false;
+    musicToggle.classList.remove("hidden");
+    musicToggle.classList.add("paused");
   }
-
-  $("workoutStatus").textContent = current?.workedOut ? "Yes" : "No";
-  $("workoutStatus").style.color = current?.workedOut ? "var(--success)" : "";
-
-  const streak = calculateWorkoutStreak();
-  $("workoutStreak").textContent = streak;
-
-  renderProgressHistory();
-  drawWeightChart(weighted.slice(-20));
 }
 
-function calculateWorkoutStreak() {
-  const map = new Map(progressRecords.map(r => [r.date, r]));
-  let streak = 0;
-  const cursor = new Date(selectedDate + "T12:00:00");
-  while (true) {
-    const key = toDateInput(cursor);
-    const record = map.get(key);
-    if (!record?.workedOut) break;
-    streak++;
-    cursor.setDate(cursor.getDate() - 1);
+document.getElementById("beginExperience").onclick=async()=>{
+  await startMusic();
+  beginPanel.classList.add("hide");
+  intro.classList.add("started");
+  document.getElementById("skipIntro").classList.remove("hidden");
+  setTimeout(()=>{beginPanel.classList.add("hidden");runIntro();},650);
+};
+
+document.getElementById("skipIntro").onclick=finishIntro;
+musicToggle.onclick=async()=>{
+  if(music.paused){
+    try{await music.play();musicOn=true;musicToggle.classList.remove("paused");musicToggle.setAttribute("aria-label","Pause music");}catch(e){}
+  }else{
+    music.pause();musicOn=false;musicToggle.classList.add("paused");musicToggle.setAttribute("aria-label","Play music");
   }
-  return streak;
+};
+
+function getDayIndex(){
+  if(new URLSearchParams(location.search).get("preview")==="1")return 0;
+  const now=new Date();
+  if(now<tripStart)return -1;
+  return Math.max(0,Math.min(20,Math.floor((now-tripStart)/86400000)));
 }
 
-function renderProgressHistory() {
-  const recent = [...progressRecords].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 14);
-  $("progressHistoryList").innerHTML = recent.length ? recent.map(r => `<div class="history-item">
-    <div>
-      <strong>${formatDate(r.date)}</strong>
-      <div class="meta">${r.weight ? `${Number(r.weight).toFixed(1)} kg` : "No weight"}${r.workoutType ? ` · ${escapeHTML(r.workoutType)}` : ""}${r.workoutDuration ? ` · ${r.workoutDuration} min` : ""}${r.notes ? ` · ${escapeHTML(r.notes)}` : ""}</div>
-    </div>
-    <span class="progress-badge ${r.workedOut ? "yes" : "no"}">${r.workedOut ? "Workout done" : "Rest day"}</span>
-    <button class="mini-btn" onclick="jumpToDate('${r.date}')">View</button>
-  </div>`).join("") : '<div class="empty-state">Weight and workout history will appear here.</div>';
+function resetEnvelope(){
+  document.getElementById("envelopeButton").classList.remove("open");
+  document.getElementById("letterPaper").classList.remove("show");
 }
 
-function drawWeightChart(records) {
-  const canvas = $("weightChart");
-  const ctx = canvas.getContext("2d");
-  const rect = canvas.getBoundingClientRect();
-  const ratio = window.devicePixelRatio || 1;
-  canvas.width = Math.max(600, rect.width * ratio);
-  canvas.height = Math.max(220, rect.height * ratio);
-  ctx.scale(ratio, ratio);
-  const w = canvas.width / ratio;
-  const h = canvas.height / ratio;
-  ctx.clearRect(0, 0, w, h);
+function renderDay(index){
+  const d=days[index];
+  document.getElementById("dayLabel").textContent=`DAY ${index+1} OF 21`;
+  document.getElementById("greeting").textContent=index===20?"Welcome home, Boba ❤️":"Good morning, Boba ❤️";
+  document.getElementById("dailyImage").src=`images/day${index+1}.jpg`;
+  document.getElementById("dailyBackdrop").style.backgroundImage=`url(images/bg${index+1}.jpg)`;
+  document.getElementById("quoteText").textContent=`“${d.quote}”`;
+  document.getElementById("letterText").textContent=d.letter;
+  document.getElementById("challengeText").textContent=d.challenge;
+  document.getElementById("wishText").textContent=d.wish;
+  document.getElementById("progressBar").style.width=`${((index+1)/21)*100}%`;
+  const remaining=Math.max(0,Math.ceil((tripEnd-new Date())/86400000));
+  document.getElementById("countdownText").textContent=index===20?"You are home ❤️":`${remaining} day${remaining===1?"":"s"} until you’re home`;
+  resetEnvelope();
+}
 
-  const styles = getComputedStyle(document.documentElement);
-  const text = styles.getPropertyValue("--muted").trim();
-  const border = styles.getPropertyValue("--border").trim();
-  const accent = styles.getPropertyValue("--text").trim();
-
-  ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillStyle = text;
-
-  if (records.length < 2) {
-    ctx.textAlign = "center";
-    ctx.fillText("Add at least two weight entries to see your trend.", w / 2, h / 2);
+document.getElementById("openToday").onclick=()=>{
+  const idx=getDayIndex();
+  if(idx<0){
+    document.getElementById("lockNote").textContent="Your first surprise unlocks on 31 July ❤️";
     return;
   }
+  renderDay(idx);
+  document.getElementById("welcome").classList.remove("active");
+  document.getElementById("daily").classList.add("active");
+};
 
-  const pad = { left: 46, right: 20, top: 22, bottom: 38 };
-  const values = records.map(r => Number(r.weight));
-  let min = Math.min(...values);
-  let max = Math.max(...values);
-  if (min === max) { min -= 1; max += 1; }
-  const range = max - min;
-  min -= range * 0.12;
-  max += range * 0.12;
+document.getElementById("backButton").onclick=()=>{
+  document.getElementById("daily").classList.remove("active");
+  document.getElementById("welcome").classList.add("active");
+};
 
-  ctx.strokeStyle = border;
-  ctx.lineWidth = 1;
-  for (let i = 0; i <= 4; i++) {
-    const y = pad.top + ((h - pad.top - pad.bottom) * i / 4);
-    ctx.beginPath();
-    ctx.moveTo(pad.left, y);
-    ctx.lineTo(w - pad.right, y);
-    ctx.stroke();
-    const value = max - ((max - min) * i / 4);
-    ctx.fillStyle = text;
-    ctx.textAlign = "right";
-    ctx.fillText(value.toFixed(1), pad.left - 8, y + 4);
-  }
+document.getElementById("envelopeButton").onclick=()=>{
+  const btn=document.getElementById("envelopeButton");
+  const paper=document.getElementById("letterPaper");
+  btn.classList.add("open");
+  setTimeout(()=>paper.classList.add("show"),500);
+};
 
-  const points = records.map((r, i) => ({
-    x: pad.left + ((w - pad.left - pad.right) * i / (records.length - 1)),
-    y: pad.top + ((max - Number(r.weight)) / (max - min)) * (h - pad.top - pad.bottom),
-    record: r
-  }));
+document.getElementById("missYouButton").onclick=()=>{
+  const box=document.getElementById("surpriseNote");
+  box.textContent=notes[Math.floor(Math.random()*notes.length)];
+  box.classList.remove("show");
+  void box.offsetWidth;
+  box.classList.add("show");
+};
 
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  points.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
-  ctx.stroke();
-
-  points.forEach((p, i) => {
-    ctx.fillStyle = accent;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-    ctx.fill();
-    if (i === 0 || i === points.length - 1 || records.length <= 8) {
-      ctx.fillStyle = text;
-      ctx.textAlign = "center";
-      ctx.fillText(p.record.date.slice(5), p.x, h - 14);
-    }
-  });
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js"));
 }
-
-window.addEventListener("resize", () => {
-  const weighted = progressRecords
-    .filter(r => Number.isFinite(Number(r.weight)) && r.weight !== null)
-    .sort((a,b) => a.date.localeCompare(b.date));
-  drawWeightChart(weighted.slice(-20));
-});
-
-function renderSavedMealSelect() {
-  const select = $("savedMealSelect");
-  const current = select.value;
-  const sorted = [...meals].sort((a,b) => a.name.localeCompare(b.name));
-  select.innerHTML = '<option value="">Choose from your meal database</option>' +
-    sorted.map(m => `<option value="${m.id}">${escapeHTML(m.name)} · ${m.calories} kcal</option>`).join("");
-  if (sorted.some(m => m.id === current)) select.value = current;
-}
-
-function populateFromSavedMeal() {
-  const meal = meals.find(m => m.id === $("savedMealSelect").value);
-  if (!meal) return;
-  $("entryName").value = meal.name;
-  $("entryQty").value = meal.servingQty || 1;
-  $("entryUnit").value = meal.servingUnit || "serving";
-  $("entryCalories").value = meal.calories;
-  $("entryProtein").value = meal.protein || "";
-  $("entryNotes").value = meal.description || "";
-}
-
-async function addEntry(e) {
-  e.preventDefault();
-  const entry = {
-    id: crypto.randomUUID(),
-    date: selectedDate,
-    period: $("mealPeriod").value,
-    mealId: $("savedMealSelect").value || null,
-    name: $("entryName").value.trim(),
-    quantity: Number($("entryQty").value),
-    unit: $("entryUnit").value,
-    calories: Number($("entryCalories").value),
-    protein: Number($("entryProtein").value || 0),
-    notes: $("entryNotes").value.trim(),
-    createdAt: new Date().toISOString()
-  };
-  await put(STORES.entries, entry);
-  entries.push(entry);
-  e.target.reset();
-  $("entryQty").value = 1;
-  renderAll();
-  showToast("Meal added");
-}
-
-function renderDailyEntries() {
-  const periods = ["Breakfast", "Lunch", "Dinner", "Snack"];
-  const dayEntries = entries.filter(e => e.date === selectedDate);
-  $("entryCount").textContent = dayEntries.length ? `${dayEntries.length} ${dayEntries.length === 1 ? "entry" : "entries"} logged.` : "No entries yet.";
-  if (!dayEntries.length) {
-    $("mealSections").innerHTML = '<div class="empty-state">Add your first meal for this day.</div>';
-    return;
-  }
-
-  $("mealSections").innerHTML = periods.map(period => {
-    const list = dayEntries.filter(e => e.period === period);
-    if (!list.length) return "";
-    const total = list.reduce((sum, e) => sum + e.calories, 0);
-    return `<div class="meal-group">
-      <h3>${period} · ${Math.round(total)} kcal</h3>
-      ${list.map(entry => `<div class="entry-item">
-        <div>
-          <h4>${escapeHTML(entry.name)}</h4>
-          <div class="meta">${entry.quantity} ${escapeHTML(entry.unit)}${entry.protein ? ` · ${entry.protein} g protein` : ""}${entry.notes ? ` · ${escapeHTML(entry.notes)}` : ""}</div>
-        </div>
-        <div class="calorie-pill">${Math.round(entry.calories)} kcal</div>
-        <div class="row-actions">
-          <button class="mini-btn" onclick="duplicateEntry('${entry.id}')">Copy</button>
-          <button class="mini-btn" onclick="deleteEntry('${entry.id}')">Delete</button>
-        </div>
-      </div>`).join("")}
-    </div>`;
-  }).join("");
-}
-
-function renderSummary() {
-  const dayEntries = entries.filter(e => e.date === selectedDate);
-  const calories = dayEntries.reduce((sum, e) => sum + Number(e.calories || 0), 0);
-  const protein = dayEntries.reduce((sum, e) => sum + Number(e.protein || 0), 0);
-  const target = Number(settings.calorieTarget || 2000);
-  const remaining = target - calories;
-  const percent = target > 0 ? Math.round((calories / target) * 100) : 0;
-
-  $("totalCalories").textContent = Math.round(calories).toLocaleString();
-  $("targetCalories").textContent = target.toLocaleString();
-  $("remainingCalories").textContent = Math.round(remaining).toLocaleString();
-  $("remainingCalories").style.color = remaining < 0 ? "var(--danger)" : "";
-  $("totalProtein").textContent = Math.round(protein).toLocaleString();
-  $("progressLabel").textContent = `${percent}% of target`;
-  $("progressFill").style.width = `${Math.min(percent, 100)}%`;
-  $("progressFill").style.background = percent > 100 ? "var(--danger)" : "var(--accent)";
-}
-
-function renderMealDatabase() {
-  const query = $("mealSearch").value.trim().toLowerCase();
-  const list = meals
-    .filter(m => [m.name, m.category, m.description].join(" ").toLowerCase().includes(query))
-    .sort((a,b) => a.name.localeCompare(b.name));
-
-  $("mealDatabaseList").innerHTML = list.length ? list.map(m => `<div class="database-item">
-    <div>
-      <h4>${escapeHTML(m.name)}</h4>
-      <div class="meta">${m.servingQty} ${escapeHTML(m.servingUnit)} · ${m.calories} kcal · ${m.protein || 0} g protein · ${escapeHTML(m.category)}</div>
-      ${m.description ? `<div class="meta">${escapeHTML(m.description)}</div>` : ""}
-    </div>
-    <div class="row-actions">
-      <button class="mini-btn" onclick="quickAddMeal('${m.id}')">Log</button>
-      <button class="mini-btn" onclick="openMealEditor('${m.id}')">Edit</button>
-      <button class="mini-btn" onclick="deleteMeal('${m.id}')">Delete</button>
-    </div>
-  </div>`).join("") : '<div class="empty-state">No matching saved meals.</div>';
-}
-
-function renderHistory() {
-  const grouped = {};
-  for (const entry of entries) {
-    if (!grouped[entry.date]) grouped[entry.date] = { calories: 0, protein: 0, count: 0 };
-    grouped[entry.date].calories += Number(entry.calories || 0);
-    grouped[entry.date].protein += Number(entry.protein || 0);
-    grouped[entry.date].count += 1;
-  }
-  const days = Object.entries(grouped).sort((a,b) => b[0].localeCompare(a[0])).slice(0, 14);
-  $("historyList").innerHTML = days.length ? days.map(([date, stats]) => `<div class="history-item">
-    <div>
-      <strong>${formatDate(date)}</strong>
-      <div class="meta">${stats.count} entries · ${Math.round(stats.protein)} g protein</div>
-    </div>
-    <strong>${Math.round(stats.calories)} kcal</strong>
-    <button class="mini-btn" onclick="jumpToDate('${date}')">View</button>
-  </div>`).join("") : '<div class="empty-state">Your daily history will appear here.</div>';
-}
-
-function openMealEditor(id = "") {
-  const meal = meals.find(m => m.id === id);
-  $("mealForm").reset();
-  $("mealId").value = meal?.id || "";
-  $("mealModalTitle").textContent = meal ? "Edit meal" : "Create a meal";
-  $("mealName").value = meal?.name || "";
-  $("mealServingQty").value = meal?.servingQty || 1;
-  $("mealServingUnit").value = meal?.servingUnit || "serving";
-  $("mealCalories").value = meal?.calories ?? "";
-  $("mealProtein").value = meal?.protein ?? "";
-  $("mealCategory").value = meal?.category || "Mauritian";
-  $("mealDescription").value = meal?.description || "";
-  $("mealModal").showModal();
-}
-
-async function saveMeal(e) {
-  e.preventDefault();
-  const id = $("mealId").value || crypto.randomUUID();
-  const meal = {
-    id,
-    name: $("mealName").value.trim(),
-    servingQty: Number($("mealServingQty").value),
-    servingUnit: $("mealServingUnit").value,
-    calories: Number($("mealCalories").value),
-    protein: Number($("mealProtein").value || 0),
-    category: $("mealCategory").value,
-    description: $("mealDescription").value.trim()
-  };
-  await put(STORES.meals, meal);
-  const index = meals.findIndex(m => m.id === id);
-  if (index >= 0) meals[index] = meal; else meals.push(meal);
-  $("mealModal").close();
-  renderAll();
-  showToast("Meal saved");
-}
-
-async function deleteMeal(id) {
-  const meal = meals.find(m => m.id === id);
-  if (!meal || !confirm(`Delete "${meal.name}" from your meal database?`)) return;
-  await remove(STORES.meals, id);
-  meals = meals.filter(m => m.id !== id);
-  renderAll();
-  showToast("Meal deleted");
-}
-
-function quickAddMeal(id) {
-  const meal = meals.find(m => m.id === id);
-  if (!meal) return;
-  $("savedMealSelect").value = id;
-  populateFromSavedMeal();
-  window.scrollTo({ top: $("entryForm").getBoundingClientRect().top + window.scrollY - 120, behavior: "smooth" });
-}
-
-async function deleteEntry(id) {
-  if (!confirm("Delete this meal entry?")) return;
-  await remove(STORES.entries, id);
-  entries = entries.filter(e => e.id !== id);
-  renderAll();
-  showToast("Entry deleted");
-}
-
-async function duplicateEntry(id) {
-  const original = entries.find(e => e.id === id);
-  if (!original) return;
-  const copy = { ...original, id: crypto.randomUUID(), date: selectedDate, createdAt: new Date().toISOString() };
-  await put(STORES.entries, copy);
-  entries.push(copy);
-  renderAll();
-  showToast("Entry copied");
-}
-
-async function clearSelectedDay() {
-  const dayEntries = entries.filter(e => e.date === selectedDate);
-  if (!dayEntries.length || !confirm(`Clear all entries for ${formatDate(selectedDate)}?`)) return;
-  for (const entry of dayEntries) await remove(STORES.entries, entry.id);
-  entries = entries.filter(e => e.date !== selectedDate);
-  renderAll();
-  showToast("Day cleared");
-}
-
-function openGoalEditor() {
-  $("goalInput").value = settings.calorieTarget || 2000;
-  $("goalModal").showModal();
-}
-
-async function saveGoal(e) {
-  e.preventDefault();
-  settings.calorieTarget = Number($("goalInput").value);
-  await put(STORES.settings, { key: "calorieTarget", value: settings.calorieTarget });
-  $("goalModal").close();
-  renderSummary();
-  showToast("Daily target updated");
-}
-
-async function toggleTheme() {
-  settings.theme = settings.theme === "dark" ? "light" : "dark";
-  await put(STORES.settings, { key: "theme", value: settings.theme });
-  applyTheme();
-}
-
-function applyTheme() {
-  document.documentElement.dataset.theme = settings.theme;
-}
-
-function shiftDate(days) {
-  const d = new Date(selectedDate + "T12:00:00");
-  d.setDate(d.getDate() + days);
-  selectedDate = toDateInput(d);
-  $("logDate").value = selectedDate;
-  renderAll();
-}
-
-function jumpToDate(date) {
-  selectedDate = date;
-  $("logDate").value = date;
-  renderAll();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function exportBackup() {
-  const payload = {
-    app: "Calorie Tracker",
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    meals,
-    entries,
-    progressRecords,
-    settings
-  };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `calorie-tracker-backup-${todayString()}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast("Backup exported");
-}
-
-async function importBackup(e) {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  try {
-    const data = JSON.parse(await file.text());
-    if (!Array.isArray(data.meals) || !Array.isArray(data.entries)) throw new Error("Invalid backup");
-    if (!confirm("Importing will merge this backup with your current data. Continue?")) return;
-    for (const meal of data.meals) await put(STORES.meals, meal);
-    for (const entry of data.entries) await put(STORES.entries, entry);
-    if (Array.isArray(data.progressRecords)) {
-      for (const record of data.progressRecords) await put(STORES.progress, record);
-    }
-    if (data.settings) {
-      for (const [key, value] of Object.entries(data.settings)) await put(STORES.settings, { key, value });
-    }
-    await loadAllData();
-    applyTheme();
-    renderAll();
-    showToast("Backup imported");
-  } catch {
-    alert("This backup file could not be imported.");
-  } finally {
-    e.target.value = "";
-  }
-}
-
-async function installApp() {
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
-  $("installBtn").hidden = true;
-}
-
-function registerServiceWorker() {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./service-worker.js");
-}
-
-function formatDate(date) {
-  return new Intl.DateTimeFormat("en-MU", { weekday: "short", day: "numeric", month: "short", year: "numeric" })
-    .format(new Date(date + "T12:00:00"));
-}
-function todayString() { return toDateInput(new Date()); }
-function toDateInput(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-function showToast(message) {
-  const toast = $("toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(showToast.timeout);
-  showToast.timeout = setTimeout(() => toast.classList.remove("show"), 2200);
-}
-function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" }[char]));
-}
-
-window.deleteEntry = deleteEntry;
-window.duplicateEntry = duplicateEntry;
-window.openMealEditor = openMealEditor;
-window.deleteMeal = deleteMeal;
-window.quickAddMeal = quickAddMeal;
-window.jumpToDate = jumpToDate;
